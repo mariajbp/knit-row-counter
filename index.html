@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Row counter</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'><path fill='%23FF3EA5' d='M4 0h1v1h-1zM4 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1z'/></svg>">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Row counter">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<script>/* apply the saved theme before first paint so the page doesn't flash */
+try { const t = localStorage.getItem('knit-row-counter-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 :root{
   --bg:#FFFFFF; --ink:#141414; --surface:#FFFFFF; --pink:#FF3EA5; --block-ink:#141414;
@@ -37,17 +42,34 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .wrap{max-width:1080px;margin:0 auto;padding:22px 20px 56px;overflow-x:hidden}
 
 /* title */
-.top{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;position:relative}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{position:relative;display:flex;align-items:flex-end;gap:16px;margin-right:34px}
 .title{margin:0;font-weight:900;font-stretch:112%;text-transform:uppercase;font-size:clamp(2.6rem,8vw,5.2rem);line-height:.85;letter-spacing:-.035em}
 .title em{color:var(--pink);font-style:italic;font-weight:900}
 .pxstar{width:clamp(48px,8vw,78px);height:auto;flex:none;margin-bottom:4px}
 .spark{position:absolute;fill:var(--pink)}
 
 /* project bar */
-.projbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px}
+.projects{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.projlist{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto;min-width:0}
+.btn.new{border-style:dashed}
+.projbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px;background:var(--surface);border:2px solid var(--line);box-shadow:5px 5px 0 var(--line);padding:10px 12px}
+.projbar .field{flex:1 1 200px;min-width:0}
+.projops{display:flex;gap:8px}
 .field{background:var(--surface);border:2px solid var(--line);border-radius:0;padding:7px 10px;font-weight:700}
 .tag{font-family:var(--pixel);font-size:.72rem;background:var(--pink);color:#141414;padding:2px 6px;line-height:1.3}
-.projtotal{display:flex;align-items:center;gap:8px;font-weight:700}
+.btn.proj[aria-pressed="true"]{background:var(--pink);color:#141414;border-color:var(--pink)}
+.archived{position:relative}
+.archived summary{box-sizing:border-box;list-style:none;cursor:pointer;display:flex;align-items:center;white-space:nowrap}
+.archived summary::-webkit-details-marker{display:none}
+.archived summary::after{content:" \25BE"}
+.archived[open] summary::after{content:" \25B4"}
+.archived ul{position:absolute;z-index:20;top:calc(100% + 4px);right:0;min-width:240px;margin:0;padding:0;list-style:none;background:var(--surface);border:2px solid var(--line);box-shadow:5px 5px 0 var(--line)}
+.archived li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;font-weight:700}
+.archived li + li{border-top:2px solid var(--line)}
+.archived li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archived li .btn{padding:3px 10px}
+.projtotal{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700}
 .projtotal b{font-weight:900;font-size:1.6rem;font-style:italic}
 .btn{background:var(--surface);border:2px solid var(--line);border-radius:0;padding:7px 12px;font-weight:700}
 .btn:hover{background:var(--pink);color:#141414}
@@ -66,10 +88,6 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
 .block{position:relative;background:var(--pink);color:var(--block-ink);padding:46px 24px 34px;
   clip-path:polygon(0 18px,34% 18px,34% 0,72% 0,72% 30px,100% 30px,100% calc(100% - 24px),82% calc(100% - 24px),82% 100%,0 100%)}
-.blockgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
-.swatch{width:78px;height:330px;background:#141414;overflow-y:auto;display:flex;flex-direction:column-reverse;padding:5px;border:2px solid #141414}
-.swatch div{flex:0 0 7px;margin-top:2px}
-.swatch .empty{flex:1;display:grid;place-items:center;color:var(--pink);font-family:var(--pixel);font-size:.65rem;text-align:center;background:none}
 .panelname{font-weight:900;text-transform:uppercase;font-size:1.25rem;border:2px solid transparent;background:none;padding:2px 6px;margin-left:-8px;width:100%;color:#141414;letter-spacing:-.01em}
 .panelname:hover,.panelname:focus{border-color:#141414;background:rgba(255,255,255,.35)}
 .total{font-weight:900;font-stretch:125%;font-size:clamp(5.5rem,15vw,9.5rem);line-height:.82;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-top:6px}
@@ -84,7 +102,70 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .undo:hover:not(:disabled){background:#141414;color:var(--pink)}
 .keys{margin:16px 0 0;line-height:1.9;font-weight:600;font-size:.92rem;color:#141414}
 kbd{font-family:var(--pixel);font-size:.7rem;background:#141414;color:var(--pink);padding:2px 5px;white-space:nowrap}
+.summary{margin-top:34px;border:2px solid #141414;background:#FFFFFF;color:#141414;padding:16px}
+.bw{font-family:var(--pixel);font-size:.72rem;background:#141414;color:#FFFFFF;padding:2px 6px;line-height:1.3}
+.sumhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sumtot{display:flex;flex-wrap:wrap;gap:6px}
+.bw b{font-weight:inherit}
+.sumpanel{margin-top:16px}
+.sumpanel h3{flex-wrap:wrap}
+.sumpanel h3{margin:0 0 8px;font-weight:900;text-transform:uppercase;font-size:1rem;display:flex;gap:8px;align-items:center}
+.sumlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sumlist li{font-family:var(--pixel);font-size:.75rem;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid #141414;padding:6px 8px}
+.sumlist .sw{width:14px;height:14px;border:2px solid #141414}
+.sumlist .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sumlist .n{background:#141414;color:#FFFFFF;padding:1px 6px;white-space:nowrap}
+.sumempty{font-family:var(--pixel);font-size:.72rem;color:#555;margin:0}
+.stitches{margin:0 0 20px;display:flex;flex-direction:column;gap:10px}
+.caston{display:flex;align-items:center;gap:8px;font-weight:800;flex-wrap:wrap}
+.stitches input{width:5.5em;border:2px solid #141414;border-radius:0;background:#FFFFFF;color:#141414;padding:6px 8px;font-weight:700}
+.stnow{margin:0;font-weight:800;font-style:italic;font-size:1.1rem}
+.stnow b{font-size:1.8rem;font-variant-numeric:tabular-nums}
+.shape{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.shape input{width:4.5em;text-align:center}
+.shape .btn{border-color:#141414;background:#FFFFFF;color:#141414}
+.shape .btn:hover{background:#141414;color:var(--pink)}
+.shapelist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.shapelist li{font-family:var(--pixel);font-size:.72rem;background:#141414;color:#FFFFFF;padding:2px 2px 2px 8px;display:flex;align-items:center;gap:6px}
+.shapelist button{background:none;border:0;color:var(--pink);font-weight:900;padding:0 6px;font-size:1rem;line-height:1}
+.sumlist.shaping{margin-top:6px}
+.timer{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.timer .tag{background:#141414;color:var(--pink)}
+.timer b{font-weight:900;font-size:1.6rem;font-style:italic;font-variant-numeric:tabular-nums}
+.timer .btn{padding:4px 10px;border-color:#141414;background:#FFFFFF;color:#141414}
+.timer .btn:hover{background:#141414;color:var(--pink)}
+.themebtn{flex:none;width:44px;height:44px;display:grid;place-items:center;background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);padding:0}
+.themebtn:hover{background:var(--pink);color:#141414}
 .panelops{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+
+/* phones & touch */
+button{touch-action:manipulation} /* fast repeated taps on +1 row shouldn't zoom the page */
+.timer .tag,.timer .btn{white-space:nowrap}
+@media (hover:none) and (pointer:coarse){
+  .keys{display:none} /* keyboard shortcuts don't apply on a touchscreen */
+  .btn,.field,.tab{min-height:44px}
+}
+@media (max-width:520px){
+  .wrap{padding:16px 16px 40px}
+  .projbar{gap:6px}
+  .projbar .field{flex:1 1 100%}
+  .projlist{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%;order:3;padding-bottom:4px} /* swipe through projects instead of a tall pile */
+  .projlist .btn{flex:none}
+  .archived{margin-left:auto}
+  .brand{margin-right:0;gap:10px;min-width:0}
+  .pxstar{width:40px}
+  .block{padding:40px 16px 34px}
+  .timer{flex-wrap:wrap;gap:8px}
+  .timer b{font-size:1.35rem}
+  .actions .addrow{flex-basis:100%;padding:20px 16px;font-size:1.2rem}
+  .actions .undo{flex:1}
+  .summary{padding:12px}
+  .sumlist li{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  .sumlist li > span:nth-child(2){grid-column:2;grid-row:1}
+  .sumlist .nm{grid-column:2;grid-row:2}
+  .sumlist .sw{grid-row:1 / span 2}
+  .sumlist .n{grid-column:3;grid-row:1 / span 2}
+}
 
 /* colours */
 .colhead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
@@ -126,33 +207,83 @@ function makeProject(name){
 }
 function blank(){ const p = makeProject('My project'); return {projects: [p], activeProject: p.id}; }
 
-let state = blank();
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.projects) && s.projects.length && s.projects.every(p => Array.isArray(p.panels) && p.panels.length)) return s;
+  } catch (e) {}
+  return blank();
+}
+let state = load();
+let saveFailed = false;
+let archOpen = false;
 let editColors = false;
 let armed = null, armTimer = null;
 
-const proj = () => state.projects.find(p => p.id === state.activeProject) || state.projects[0];
+const active = () => state.projects.filter(p => !p.archived);
+const proj = () => state.projects.find(p => p.id === state.activeProject && !p.archived) || active()[0];
 const panel = () => { const p = proj(); return p.panels.find(x => x.id === p.activePanel) || p.panels[0]; };
 const countsOf = pn => { const m = {}; pn.rows.forEach(c => m[c] = (m[c] || 0) + 1); return m; };
-const hexOf = (pn, id) => (pn.colors.find(c => c.id === id) || {hex: '#999'}).hex;
 
 function textOn(hex){
   const h = hex.replace('#',''); const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
   return (0.299*r + 0.587*g + 0.114*b) > 160 ? '#241F33' : '#FFFFFF';
 }
 
-/* ---------- no saving: everything lives in this tab ---------- */
-function commit(bump){ render(bump); }
-window.addEventListener('beforeunload', e => {
-  if (state.projects.some(p => p.panels.some(x => x.rows.length))){ e.preventDefault(); e.returnValue = ''; }
-});
+/* ---------- saving: everything is kept in this browser (localStorage) ---------- */
+function commit(bump){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; } catch (e) { saveFailed = true; }
+  render(bump);
+}
 
 /* ---------- actions ---------- */
 function addRow(){
   const pn = panel();
   if (!pn.selected || !pn.colors.some(c => c.id === pn.selected)) return;
+  if (!proj().timerStart) startTimer(); // the timer starts on its own once you start knitting
   pn.rows.push(pn.selected); commit(true);
 }
-function undo(){ const pn = panel(); if (pn.rows.length){ pn.rows.pop(); commit(); } }
+
+/* ---------- timer: time spent knitting each project ---------- */
+// time is kept per panel; the running stretch belongs to the panel you're on
+const panelTime = (p, pn, now = Date.now()) => (pn.timeMs || 0) + (p.timerStart && pn.id === p.activePanel ? now - p.timerStart : 0);
+// p.timeMs: time logged before per-panel timing existed
+const timeOf = (p, now = Date.now()) => p.panels.reduce((s, pn) => s + panelTime(p, pn, now), p.timeMs || 0);
+const fmtTime = ms => { const t = Math.floor(ms / 1000); return Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+function pauseTimer(p){
+  if (!p.timerStart) return;
+  const pn = p.panels.find(x => x.id === p.activePanel);
+  if (pn) pn.timeMs = panelTime(p, pn);
+  p.timerStart = null;
+}
+// switching panel while the timer runs closes the stretch on the old panel and carries on on the new one
+function setPanel(p, id){ const running = !!p.timerStart; pauseTimer(p); p.activePanel = id; if (running) p.timerStart = Date.now(); }
+function startTimer(){ state.projects.forEach(pauseTimer); proj().timerStart = Date.now(); } // one project at a time
+setInterval(() => {
+  const p = proj(); if (!p.timerStart) return;
+  document.querySelectorAll('[data-time]').forEach(el => {
+    const pn = p.panels.find(x => x.id === el.dataset.time);
+    el.textContent = fmtTime(pn ? panelTime(p, pn) : timeOf(p));
+  });
+}, 1000);
+(() => { // self-check of the timer maths
+  const t = {activePanel: 'a', timerStart: Date.now() - 3000, timeMs: 1000, panels: [{id: 'a', timeMs: 2000}, {id: 'b', timeMs: 4000}]};
+  console.assert(fmtTime(3725000) === '1:02:05', 'fmtTime');
+  console.assert(Math.round(timeOf(t) / 1000) === 10 && Math.round(panelTime(t, t.panels[0]) / 1000) === 5 && panelTime(t, t.panels[1]) === 4000, 'timeOf');
+  setPanel(t, 'b'); console.assert(Math.round(t.panels[0].timeMs / 1000) === 5 && t.timerStart && Math.round(timeOf(t) / 1000) === 10, 'setPanel');
+})();
+function undo(){
+  const pn = panel(); if (!pn.rows.length) return;
+  pn.rows.pop();
+  pn.shaping = (pn.shaping || []).filter(c => c.row <= pn.rows.length + 1); // drop shaping on the row that's no longer next
+  commit();
+}
+
+/* ---------- stitches: cast on, then increases (+) and decreases (−) on the row you're knitting ---------- */
+const hasCastOn = pn => Number.isInteger(pn.castOn);
+const stitchesAt = (pn, row = Infinity) => pn.castOn + (pn.shaping || []).filter(c => c.row <= row).reduce((s, c) => s + c.amount, 0);
+console.assert(stitchesAt({castOn: 80, shaping: [{row: 3, amount: -2}, {row: 6, amount: 1}]}, 4) === 78
+  && stitchesAt({castOn: 80, shaping: [{row: 3, amount: -2}, {row: 6, amount: 1}]}) === 79, 'stitchesAt');
 function selectColor(id){ panel().selected = id; commit(); }
 
 function arm(key){
@@ -165,14 +296,41 @@ function arm(key){
 const acts = {
   addRow, undo,
   select: el => selectColor(el.dataset.id),
-  tab: el => { proj().activePanel = el.dataset.id; editColors = false; commit(); },
-  addPanel: () => { const p = proj(); const pn = makePanel('Panel ' + (p.panels.length + 1), panel().colors); p.panels.push(pn); p.activePanel = pn.id; commit(); },
+  tab: el => { setPanel(proj(), el.dataset.id); editColors = false; commit(); },
+  addPanel: () => { const p = proj(); const pn = makePanel('Panel ' + (p.panels.length + 1), panel().colors); p.panels.push(pn); setPanel(p, pn.id); commit(); },
   delPanel: () => {
     const p = proj(); if (p.panels.length < 2) return;
     if (!arm('delPanel')) return;
-    p.panels = p.panels.filter(x => x.id !== p.activePanel); p.activePanel = p.panels[0].id; commit();
+    const running = !!p.timerStart; pauseTimer(p); // the deleted panel's rows and time go with it
+    p.panels = p.panels.filter(x => x.id !== p.activePanel); p.activePanel = p.panels[0].id;
+    if (running) p.timerStart = Date.now(); commit();
   },
-  resetPanel: () => { if (!arm('resetPanel')) return; panel().rows = []; commit(); },
+  pickProject: el => { state.activeProject = el.dataset.id; editColors = false; commit(); },
+  newProject: () => { const p = makeProject('Project ' + (state.projects.length + 1)); state.projects.push(p); state.activeProject = p.id; editColors = false; commit(); },
+  delProject: () => {
+    if (active().length < 2 || !arm('delProject')) return;
+    state.projects = state.projects.filter(p => p.id !== state.activeProject); state.activeProject = active()[0].id; commit();
+  },
+  toggleTimer: () => { const p = proj(); p.timerStart ? pauseTimer(p) : startTimer(); commit(); },
+  archiveProject: () => {
+    pauseTimer(proj()); proj().archived = true;
+    if (!active().length) state.projects.push(makeProject('Project ' + (state.projects.length + 1))); // always keep one project to count on
+    state.activeProject = active()[0].id; editColors = false; commit();
+  },
+  restoreProject: el => {
+    const p = state.projects.find(x => x.id === el.dataset.id); if (!p) return;
+    p.archived = false; state.activeProject = p.id; editColors = false; commit();
+  },
+  resetPanel: () => { if (!arm('resetPanel')) return; panel().rows = []; panel().shaping = []; commit(); },
+  shape: el => {
+    const pn = panel(), amt = parseInt(document.getElementById('shapeAmt').value, 10);
+    if (!(amt >= 1 && amt <= 999)) return;
+    const change = amt * +el.dataset.dir;
+    if (hasCastOn(pn) && stitchesAt(pn) + change < 0) return; // can't decrease below zero stitches
+    (pn.shaping = pn.shaping || []).push({id: uid(), row: pn.rows.length + 1, amount: change});
+    commit();
+  },
+  unshape: el => { const pn = panel(); pn.shaping = (pn.shaping || []).filter(c => c.id !== el.dataset.id); commit(); },
   toggleEdit: () => { editColors = !editColors; render(); },
   delColor: el => {
     const id = el.dataset.id; if (!arm('delColor:' + id)) return;
@@ -192,9 +350,13 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = acts[el.dataset.act]; if (fn) fn(el);
 });
+// <details> toggle doesn't bubble, so listen in the capture phase; remembered so a redraw keeps it open
+document.addEventListener('toggle', e => { if (e.target.matches('.archived')) archOpen = e.target.open; }, true);
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'panelName'){ panel().name = t.value.trim() || panel().name; commit(); }
+  if (t.id === 'projName'){ proj().name = t.value.trim() || proj().name; commit(); }
+  else if (t.id === 'castOn'){ const v = parseInt(t.value, 10); panel().castOn = v >= 0 && v <= 99999 ? v : null; commit(); }
+  else if (t.id === 'panelName'){ panel().name = t.value.trim() || panel().name; commit(); }
   else if (t.dataset.cname){ const c = panel().colors.find(x => x.id === t.dataset.cname); if (c){ c.name = t.value.trim() || c.name; commit(); } }
   else if (t.dataset.chex){ const c = panel().colors.find(x => x.id === t.dataset.chex); if (c){ c.hex = t.value; commit(); } }
 });
@@ -202,7 +364,8 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   if (t.matches('input, textarea, select, [contenteditable]')){
     if (t.id === 'newName' && e.key === 'Enter'){ e.preventDefault(); acts.addColor(); }
-    else if (e.key === 'Enter' && t.type === 'text'){ t.blur(); }
+    else if (t.id === 'shapeAmt' && e.key === 'Enter'){ e.preventDefault(); }
+    else if (e.key === 'Enter' && (t.type === 'text' || t.type === 'number')){ t.blur(); }
     return;
   }
   if (e.key === 'Backspace' || e.key === ' '){ e.preventDefault(); addRow(); }
@@ -211,6 +374,16 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- render ---------- */
+// consecutive rows in the same colour, e.g. rows 1–4 Main colour
+function runsOf(pn){
+  const runs = [];
+  pn.rows.forEach((id, i) => {
+    const last = runs[runs.length - 1];
+    if (last && last.id === id){ last.to = i + 1; last.count++; }
+    else { const c = pn.colors.find(x => x.id === id) || {name: 'Removed colour', hex: '#999'}; runs.push({id, name: c.name, hex: c.hex, from: i + 1, to: i + 1, count: 1}); }
+  });
+  return runs;
+}
 const STAR = ['....#....','....#....','...###...','#########','.#######.','..#####..','..##.##..','.##...##.','.#.....#.'];
 function pixelStar(fill){
   let r = '';
@@ -227,13 +400,33 @@ function render(bump){
 
   document.getElementById('app').innerHTML = `
     <header class="top">
-      <h1 class="title">Row <em>counter</em></h1>
-      ${pixelStar('var(--pink)')}
-      ${sparkle('right:4%;top:-4px', 30)}
-      ${sparkle('right:14%;top:34px', 16)}
+      <div class="brand">
+        <h1 class="title">Row <em>counter</em></h1>
+        ${pixelStar('var(--pink)')}
+        ${sparkle('right:-30px;top:-6px', 26)}
+        ${sparkle('right:-14px;top:30px', 14)}
+      </div>
+      <button class="themebtn" data-act="theme" aria-label="${isDark() ? 'Switch to light version' : 'Switch to dark version'}">${isDark() ? SUN : MOON}</button>
     </header>
 
+    <nav class="projects" aria-label="Projects">
+      <span class="tag">Projects</span>
+      <div class="projlist">
+        ${active().map(x => `<button class="btn proj" data-act="pickProject" data-id="${x.id}" aria-pressed="${x.id === p.id}">${esc(x.name)}</button>`).join('')}
+        <button class="btn new" data-act="newProject">+ New</button>
+      </div>
+      ${state.projects.length > active().length ? `<details class="archived" ${archOpen ? 'open' : ''}>
+        <summary class="btn">Archived (${state.projects.length - active().length})</summary>
+        <ul>${state.projects.filter(x => x.archived).map(x => `<li><span>${esc(x.name)}</span><button class="btn" data-act="restoreProject" data-id="${x.id}">Restore</button></li>`).join('')}</ul>
+      </details>` : ''}
+    </nav>
+
     <div class="projbar">
+      <input id="projName" class="field" type="text" value="${esc(p.name)}" aria-label="Project name">
+      <div class="projops">
+        <button class="btn" data-act="archiveProject">Archive</button>
+        ${active().length > 1 ? `<button class="btn ${armed === 'delProject' ? 'armed' : ''}" data-act="delProject">${armBtn('delProject', 'Delete', 'Tap again to delete')}</button>` : ''}
+      </div>
       <div class="projtotal"><span class="tag">Whole project</span><b>${projTotal}</b> rows</div>
     </div>
 
@@ -245,14 +438,22 @@ function render(bump){
     <div class="main">
       <section>
         <div class="block">
-          <div class="blockgrid">
-            <div class="swatch" aria-label="Rows knitted so far, newest at the top">
-              ${pn.rows.length ? pn.rows.map(r => `<div style="background:${hexOf(pn, r)}"></div>`).join('') : '<div class="empty">No rows yet</div>'}
-            </div>
             <div>
+              <div class="timer"><span class="tag">Crafting time</span><b data-time="total">${fmtTime(timeOf(p))}</b>
+                <button class="btn" data-act="toggleTimer">${p.timerStart ? '❚❚ Pause' : '▶ Start'}</button></div>
               <input id="panelName" class="panelname" type="text" value="${esc(pn.name)}" aria-label="Rename panel">
               <div class="total ${bump ? 'bump' : ''}" aria-live="polite">${pn.rows.length}</div>
               <div class="totallabel">rows on this panel</div>
+              <div class="stitches">
+                <label class="caston">Cast on <input id="castOn" type="number" min="0" inputmode="numeric" value="${hasCastOn(pn) ? pn.castOn : ''}" placeholder="e.g. 80"> stitches</label>
+                ${hasCastOn(pn) ? `<p class="stnow"><b>${stitchesAt(pn)}</b> stitches on the needle</p>` : ''}
+                <div class="shape" role="group" aria-label="Shaping on row ${pn.rows.length + 1}">
+                  <button class="btn" data-act="shape" data-dir="-1">− Decrease</button>
+                  <input id="shapeAmt" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Stitches to increase or decrease">
+                  <button class="btn" data-act="shape" data-dir="1">+ Increase</button>
+                </div>
+                ${(pn.shaping || []).length ? `<ul class="shapelist">${pn.shaping.slice().sort((a, b) => a.row - b.row).map(c => `<li>Row ${c.row} ${c.amount > 0 ? '+' : '−'}${Math.abs(c.amount)}<button data-act="unshape" data-id="${c.id}" aria-label="Remove ${c.amount > 0 ? 'increase' : 'decrease'} on row ${c.row}">×</button></li>`).join('')}</ul>` : ''}
+              </div>
               <div class="actions">
                 <button class="addrow" data-act="addRow" ${sel ? '' : 'disabled'} style="background:${sel ? sel.hex : '#ffffff'};color:${sel ? textOn(sel.hex) : '#141414'}">
                   +1 row${sel ? ' · ' + esc(sel.name) : ''}
@@ -261,7 +462,6 @@ function render(bump){
               </div>
               <p class="keys"><kbd>Backspace</kbd> or <kbd>Space</kbd> adds a row.<br><kbd>1</kbd>–<kbd>9</kbd> picks a colour.<br><kbd>-</kbd> undoes.</p>
             </div>
-          </div>
         </div>
         <div class="panelops">
           <button class="btn ${armed === 'resetPanel' ? 'armed' : ''}" data-act="resetPanel" ${pn.rows.length ? '' : 'disabled'}>${armBtn('resetPanel', 'Clear this panel', 'Tap again to clear')}</button>
@@ -293,12 +493,38 @@ function render(bump){
           <input id="newName" type="text" placeholder="Colour name, e.g. Baby pink" aria-label="New colour name">
           <button class="primary" data-act="addColor">Add</button>
         </div>
-        <p class="hint">New panels start with this panel's colours.</p>
       </section>
     </div>
-    <span class="sync tag">Counts reset when you close or reload the page</span>
+    <section class="summary" aria-label="Project summary">
+      <div class="sumhead">
+        <span class="bw">Project summary</span>
+        <span class="sumtot"><span class="bw">${projTotal} ${projTotal === 1 ? 'row' : 'rows'}</span><span class="bw">Total time <b data-time="total">${fmtTime(timeOf(p))}</b></span></span>
+      </div>
+      ${p.panels.map(x => `<div class="sumpanel">
+        <h3>${esc(x.name)} <span class="bw">${x.rows.length} ${x.rows.length === 1 ? 'row' : 'rows'}</span><span class="bw"><b data-time="${x.id}">${fmtTime(panelTime(p, x))}</b></span>${hasCastOn(x) ? `<span class="bw">${x.castOn} → ${stitchesAt(x)} sts</span>` : ''}</h3>
+        ${x.rows.length ? `<ol class="sumlist">${runsOf(x).map(r => `<li><span class="sw" style="background:${r.hex}"></span>
+          <span>Row ${r.from === r.to ? r.from : r.from + '–' + r.to}</span><span class="nm">${esc(r.name)}</span>
+          <span class="n">${r.count} ${r.count === 1 ? 'row' : 'rows'}</span></li>`).join('')}</ol>` : '<p class="sumempty">No rows yet</p>'}
+        ${(x.shaping || []).length ? `<ol class="sumlist shaping">${x.shaping.slice().sort((a, b) => a.row - b.row).map(c => `<li><span class="sw" style="background:${c.amount > 0 ? '#D4FF1E' : '#141414'}"></span>
+          <span>Row ${c.row}</span><span class="nm">${c.amount > 0 ? 'Increase' : 'Decrease'} ${Math.abs(c.amount)}</span>
+          <span class="n">${hasCastOn(x) ? stitchesAt(x, c.row) + ' sts' : (c.amount > 0 ? '+' : '−') + Math.abs(c.amount)}</span></li>`).join('')}</ol>` : ''}
+      </div>`).join('')}
+    </section>
+    <span class="sync tag">${saveFailed ? 'Could not save: this browser is blocking storage' : 'Saved in this browser'}</span>
   `;
 }
+/* ---------- light / dark: follows the system until you pick one ---------- */
+const THEME_KEY = 'knit-row-counter-theme';
+const SUN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>';
+const MOON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>';
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+acts.theme = () => {
+  const t = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  render();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
 render();
 </script>
 </body>
