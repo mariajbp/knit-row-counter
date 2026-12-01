@@ -88,8 +88,10 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
 .block{position:relative;background:var(--pink);color:var(--block-ink);padding:46px 24px 34px;
   clip-path:polygon(0 18px,34% 18px,34% 0,72% 0,72% 30px,100% 30px,100% calc(100% - 24px),82% calc(100% - 24px),82% 100%,0 100%)}
-.panelname{font-weight:900;text-transform:uppercase;font-size:1.25rem;border:2px solid transparent;background:none;padding:2px 6px;margin-left:-8px;width:100%;color:#141414;letter-spacing:-.01em}
-.panelname:hover,.panelname:focus{border-color:#141414;background:rgba(255,255,255,.35)}
+.pnwrap{display:flex;align-items:center;gap:8px;cursor:text}
+.panelname{flex:1;min-width:0;font-weight:900;text-transform:uppercase;font-size:1.25rem;border:0;border-bottom:2px dashed #141414;border-radius:0;background:none;padding:2px 0;color:#141414;letter-spacing:-.01em}
+.panelname:hover,.panelname:focus{background:rgba(255,255,255,.35);outline:none;border-bottom-style:solid}
+.pnwrap svg{flex:none}
 .total{font-weight:900;font-stretch:125%;font-size:clamp(5.5rem,15vw,9.5rem);line-height:.82;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-top:6px}
 .total.bump{animation:bump .16s steps(3)}
 @keyframes bump{from{transform:translate(0,-8px)}to{transform:none}}
@@ -441,7 +443,8 @@ function render(bump){
             <div>
               <div class="timer"><span class="tag">Crafting time</span><b data-time="total">${fmtTime(timeOf(p))}</b>
                 <button class="btn" data-act="toggleTimer">${p.timerStart ? '❚❚ Pause' : '▶ Start'}</button></div>
-              <input id="panelName" class="panelname" type="text" value="${esc(pn.name)}" aria-label="Rename panel">
+              <label class="pnwrap"><input id="panelName" class="panelname" type="text" value="${esc(pn.name)}" aria-label="Panel name">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#141414" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></label>
               <div class="total ${bump ? 'bump' : ''}" aria-live="polite">${pn.rows.length}</div>
               <div class="totallabel">rows on this panel</div>
               <div class="stitches">
